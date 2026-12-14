@@ -57,12 +57,12 @@ contract C {
 }
 // ----
 // test_bytes() ->
-// gas irOptimized: 314773
+// gas irOptimized: 311035
 // gas legacy: 305816
 // gas legacyOptimized: 253573
-// gas ssaCFGOptimized: 297472
+// gas ssaCFGOptimized: 293657
 // test_uint256() ->
-// gas irOptimized: 448235
+// gas irOptimized: 442299
 // gas legacy: 421304
 // gas legacyOptimized: 351544
-// gas ssaCFGOptimized: 418917
+// gas ssaCFGOptimized: 412906

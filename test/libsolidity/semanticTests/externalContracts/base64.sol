@@ -33,14 +33,14 @@ contract test {
 // EVMVersion: >=constantinople
 // ----
 // constructor()
-// gas irOptimized: 78862
-// gas irOptimized code: 318800
+// gas irOptimized: 78718
+// gas irOptimized code: 317000
 // gas legacy: 102214
 // gas legacy code: 629800
 // gas legacyOptimized: 87926
 // gas legacyOptimized code: 429800
-// gas ssaCFGOptimized: 79116
-// gas ssaCFGOptimized code: 322200
+// gas ssaCFGOptimized: 79052
+// gas ssaCFGOptimized code: 321400
 // encode_inline_asm(bytes): 0x20, 0 -> 0x20, 0
 // encode_inline_asm(bytes): 0x20, 1, "f" -> 0x20, 4, "Zg=="
 // encode_inline_asm(bytes): 0x20, 2, "fo" -> 0x20, 4, "Zm8="
@@ -61,7 +61,7 @@ contract test {
 // gas legacyOptimized: 1132031
 // gas ssaCFGOptimized: 1416022
 // encode_no_asm_large()
-// gas irOptimized: 3512078
+// gas irOptimized: 3488078
 // gas legacy: 4600082
 // gas legacyOptimized: 2813075
-// gas ssaCFGOptimized: 3078078
+// gas ssaCFGOptimized: 3069078

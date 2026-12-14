@@ -23,7 +23,7 @@ contract CopyTest {
 }
 // ----
 // run() -> 2, 23, 42
-// gas irOptimized: 192825
+// gas irOptimized: 192819
 // gas legacy: 185730
 // gas legacyOptimized: 184457
 // gas ssaCFGOptimized: 193459

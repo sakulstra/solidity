@@ -36,5 +36,5 @@ contract C {
 // compileViaYul: true
 // ----
 // f(uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256): 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17 -> 1326
-// gas irOptimized: 452763
-// gas ssaCFGOptimized: 453217
+// gas irOptimized: 452696
+// gas ssaCFGOptimized: 453222

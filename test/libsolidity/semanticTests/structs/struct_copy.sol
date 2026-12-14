@@ -35,10 +35,10 @@ contract c {
 }
 // ----
 // set(uint256): 7 -> true
-// gas irOptimized: 109929
+// gas irOptimized: 109901
 // gas legacy: 110593
 // gas legacyOptimized: 110003
-// gas ssaCFGOptimized: 110024
+// gas ssaCFGOptimized: 109889
 // retrieve(uint256): 7 -> 1, 3, 4, 2
 // copy(uint256,uint256): 7, 8 -> true
 // gas irOptimized: 118578

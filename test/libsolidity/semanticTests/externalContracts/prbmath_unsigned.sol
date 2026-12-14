@@ -48,51 +48,51 @@ contract test {
 }
 // ----
 // constructor()
-// gas irOptimized: 169847
-// gas irOptimized code: 1568200
+// gas irOptimized: 169931
+// gas irOptimized code: 1568800
 // gas legacy: 195206
 // gas legacy code: 1999000
 // gas legacyOptimized: 168857
 // gas legacyOptimized code: 1556200
-// gas ssaCFGOptimized: 163987
-// gas ssaCFGOptimized code: 1497200
+// gas ssaCFGOptimized: 164138
+// gas ssaCFGOptimized code: 1499000
 // div(uint256,uint256): 3141592653589793238, 88714123 -> 35412542528203691288251815328
-// gas irOptimized: 21909
+// gas irOptimized: 21917
 // gas legacy: 22475
 // gas legacyOptimized: 21998
 // exp(uint256): 3141592653589793238 -> 23140692632779268978
-// gas irOptimized: 24331
+// gas irOptimized: 24339
 // gas legacy: 25026
 // gas legacyOptimized: 24253
 // exp2(uint256): 3141592653589793238 -> 8824977827076287620
-// gas irOptimized: 24112
+// gas irOptimized: 24120
 // gas legacy: 24738
 // gas legacyOptimized: 24058
 // gm(uint256,uint256): 3141592653589793238, 88714123 -> 16694419339601
-// gas irOptimized: 22783
+// gas irOptimized: 22791
 // gas legacy: 23244
 // gas legacyOptimized: 22727
 // log10(uint256): 3141592653589793238 -> 0x44fe4fc084a52b8a
-// gas irOptimized: 30076
+// gas irOptimized: 30084
 // gas legacy: 32808
 // gas legacyOptimized: 29912
 // log2(uint256): 3141592653589793238 -> 1651496129472318782
-// gas irOptimized: 28104
+// gas irOptimized: 28112
 // gas legacy: 30900
 // gas legacyOptimized: 27994
 // mul(uint256,uint256): 3141592653589793238, 88714123 -> 278703637
-// gas irOptimized: 21985
+// gas irOptimized: 21993
 // gas legacy: 22581
 // gas legacyOptimized: 22089
 // pow(uint256,uint256): 3141592653589793238, 5 -> 306019684785281453040
-// gas irOptimized: 22313
+// gas irOptimized: 22322
 // gas legacy: 23196
 // gas legacyOptimized: 22652
 // sqrt(uint256): 3141592653589793238 -> 1772453850905516027
-// gas irOptimized: 22478
+// gas irOptimized: 22486
 // gas legacy: 22803
 // gas legacyOptimized: 22439
 // benchmark(uint256): 3141592653589793238 -> 998882724338592125, 1000000000000000000, 1000000000000000000
-// gas irOptimized: 33958
+// gas irOptimized: 33966
 // gas legacy: 34006
 // gas legacyOptimized: 32724

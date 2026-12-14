@@ -49,14 +49,14 @@ contract test {
 }
 // ----
 // constructor()
-// gas irOptimized: 94949
-// gas irOptimized code: 515800
+// gas irOptimized: 94765
+// gas irOptimized code: 513800
 // gas legacy: 126346
 // gas legacy code: 932600
 // gas legacyOptimized: 102639
 // gas legacyOptimized code: 612400
-// gas ssaCFGOptimized: 93494
-// gas ssaCFGOptimized code: 498600
+// gas ssaCFGOptimized: 93478
+// gas ssaCFGOptimized code: 498400
 // toSlice(string): 0x20, 11, "hello world" -> 11, 0xa0
 // gas irOptimized: 22643
 // gas legacy: 23168
@@ -70,11 +70,11 @@ contract test {
 // gas legacy: 25621
 // gas legacyOptimized: 24096
 // multiconcat(string,uint256): 0x40, 3, 11, "hello world" -> 0x20, 0x58, 0x68656c6c6f20776f726c6468656c6c6f20776f726c6468656c6c6f20776f726c, 0x6468656c6c6f20776f726c6468656c6c6f20776f726c6468656c6c6f20776f72, 49027192869463622675296414541903001712009715982962058146354235762728281047040 # concatenating 3 times #
-// gas irOptimized: 27627
+// gas irOptimized: 27618
 // gas legacy: 30778
 // gas legacyOptimized: 27519
 // benchmark(string,bytes32): 0x40, 0x0842021, 8, "solidity" -> 0x2020
-// gas irOptimized: 1976775
+// gas irOptimized: 1976731
 // gas legacy: 4234020
 // gas legacyOptimized: 2318668
-// gas ssaCFGOptimized: 1878748
+// gas ssaCFGOptimized: 1878770
