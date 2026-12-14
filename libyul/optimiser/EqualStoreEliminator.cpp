@@ -22,9 +22,9 @@
 
 #include <libyul/optimiser/EqualStoreEliminator.h>
 
-#include <libyul/optimiser/CallGraphGenerator.h>
 #include <libyul/optimiser/OptimizerUtilities.h>
 #include <libyul/optimiser/Semantics.h>
+#include <libyul/ControlFlowSideEffectsCollector.h>
 #include <libyul/AST.h>
 #include <libyul/Utilities.h>
 
@@ -35,9 +35,14 @@ using namespace solidity::yul;
 
 void EqualStoreEliminator::run(OptimiserStepContext const& _context, Block& _ast)
 {
+	std::map<YulName, ControlFlowSideEffects> controlFlowSideEffects =
+		ControlFlowSideEffectsCollector{_context.dialect, _ast}.functionSideEffectsNamed();
+	std::map<FunctionHandle, SideEffects> functionSideEffects =
+		SideEffectsPropagator::sideEffectsOnContinuingPaths(_context.dialect, _ast, &controlFlowSideEffects);
 	EqualStoreEliminator eliminator{
 		_context.dialect,
-		SideEffectsPropagator::sideEffects(_context.dialect, CallGraphGenerator::callGraph(_ast))
+		std::move(functionSideEffects),
+		std::move(controlFlowSideEffects)
 	};
 	eliminator(_ast);
 

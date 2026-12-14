@@ -45,10 +45,12 @@ using namespace solidity::yul;
 DataFlowAnalyzer::DataFlowAnalyzer(
 	Dialect const& _dialect,
 	MemoryAndStorage _analyzeStores,
-	std::map<FunctionHandle, SideEffects> _functionSideEffects
+	std::map<FunctionHandle, SideEffects> _functionSideEffects,
+	std::map<YulName, ControlFlowSideEffects> _controlFlowSideEffects
 ):
 	m_dialect(_dialect),
 	m_functionSideEffects(std::move(_functionSideEffects)),
+	m_controlFlowSideEffects(std::move(_controlFlowSideEffects)),
 	m_knowledgeBase([this](YulName _var) { return variableValue(_var); }, _dialect),
 	m_analyzeStores(_analyzeStores == MemoryAndStorage::Analyze)
 {
@@ -79,12 +81,15 @@ void DataFlowAnalyzer::operator()(ExpressionStatement& _statement)
 		else if (auto vars = isSimpleStore(StoreLoadLocation::Memory, _statement))
 		{
 			ASTModifier::operator()(_statement);
-			boost::unordered::erase_if(m_state.environment.memory, mapTuple([&](auto&& key, auto&& /* value */) {
-				return !m_knowledgeBase.knownToBeDifferentByAtLeast32(vars->first, key);
-			}));
-			// TODO erase keccak knowledge, but in a more clever way
-			m_state.environment.keccak = {};
-			m_state.environment.memory[vars->first] = vars->second;
+			if (memoryValue(vars->first) != vars->second)
+			{
+				boost::unordered::erase_if(m_state.environment.memory, mapTuple([&](auto&& key, auto&& /* value */) {
+					return !m_knowledgeBase.knownToBeDifferentByAtLeast32(vars->first, key);
+				}));
+				// TODO erase keccak knowledge, but in a more clever way
+				m_state.environment.keccak = {};
+				m_state.environment.memory[vars->first] = vars->second;
+			}
 			return;
 		}
 	}
@@ -122,10 +127,21 @@ void DataFlowAnalyzer::operator()(VariableDeclaration& _varDecl)
 void DataFlowAnalyzer::operator()(If& _if)
 {
 	clearKnowledgeIfInvalidated(*_if.condition);
+	visit(*_if.condition);
 	Environment preEnvironment = m_state.environment;
 
-	ASTModifier::operator()(_if);
-	joinKnowledge(preEnvironment);
+	(*this)(_if.body);
+	if (
+		m_analyzeStores &&
+		TerminationFinder::blockUnconditionallyTerminates(
+			m_dialect,
+			_if.body,
+			m_controlFlowSideEffects.empty() ? nullptr : &m_controlFlowSideEffects
+		)
+	)
+		m_state.environment = std::move(preEnvironment);
+	else
+		joinKnowledge(preEnvironment);
 
 	clearValues(assignedVariableNames(_if.body));
 }
@@ -366,7 +382,12 @@ void DataFlowAnalyzer::clearKnowledgeIfInvalidated(Block const& _block)
 {
 	if (!m_analyzeStores)
 		return;
-	SideEffectsCollector sideEffects(m_dialect, _block, &m_functionSideEffects);
+	SideEffectsCollector sideEffects(
+		m_dialect,
+		_block,
+		&m_functionSideEffects,
+		m_controlFlowSideEffects.empty() ? nullptr : &m_controlFlowSideEffects
+	);
 	if (sideEffects.invalidatesStorage())
 		m_state.environment.storage.clear();
 	if (sideEffects.invalidatesMemory())

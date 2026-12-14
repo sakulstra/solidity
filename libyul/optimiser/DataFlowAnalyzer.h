@@ -27,6 +27,7 @@
 #include <libyul/optimiser/KnowledgeBase.h>
 #include <libyul/YulName.h>
 #include <libyul/AST.h> // Needed for m_zero below.
+#include <libyul/ControlFlowSideEffects.h>
 #include <libyul/SideEffects.h>
 
 #include <libsolutil/Numeric.h>
@@ -92,7 +93,8 @@ public:
 	explicit DataFlowAnalyzer(
 		Dialect const& _dialect,
 		MemoryAndStorage _analyzeStores,
-		std::map<FunctionHandle, SideEffects> _functionSideEffects = {}
+		std::map<FunctionHandle, SideEffects> _functionSideEffects = {},
+		std::map<YulName, ControlFlowSideEffects> _controlFlowSideEffects = {}
 	);
 
 	using ASTModifier::operator();
@@ -164,6 +166,8 @@ protected:
 	/// Side-effects of user-defined functions. Worst-case side-effects are assumed
 	/// if this is not provided or the function is not found.
 	std::map<FunctionHandle, SideEffects> m_functionSideEffects;
+	/// Control-flow side-effects of user-defined functions, if available.
+	std::map<YulName, ControlFlowSideEffects> m_controlFlowSideEffects;
 
 private:
 	/// Clears information about the values assigned to the given variables,

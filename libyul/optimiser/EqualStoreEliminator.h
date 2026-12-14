@@ -45,9 +45,15 @@ public:
 private:
 	EqualStoreEliminator(
 		Dialect const& _dialect,
-		std::map<FunctionHandle, SideEffects> _functionSideEffects
+		std::map<FunctionHandle, SideEffects> _functionSideEffects,
+		std::map<YulName, ControlFlowSideEffects> _controlFlowSideEffects
 	):
-		DataFlowAnalyzer(_dialect, MemoryAndStorage::Analyze, std::move(_functionSideEffects))
+		DataFlowAnalyzer(
+			_dialect,
+			MemoryAndStorage::Analyze,
+			std::move(_functionSideEffects),
+			std::move(_controlFlowSideEffects)
+		)
 	{}
 
 protected:

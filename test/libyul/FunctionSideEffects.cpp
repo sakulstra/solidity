@@ -69,6 +69,10 @@ std::string toString(SideEffects const& _sideEffects)
 		ret.emplace_back("writes memory");
 	else if (_sideEffects.memory == SideEffects::Read)
 		ret.emplace_back("reads memory");
+	if (_sideEffects.transientStorage == SideEffects::Write)
+		ret.emplace_back("writes transient storage");
+	else if (_sideEffects.transientStorage == SideEffects::Read)
+		ret.emplace_back("reads transient storage");
 
 	return joinHumanReadable(ret);
 }
@@ -77,6 +81,7 @@ std::string toString(SideEffects const& _sideEffects)
 FunctionSideEffects::FunctionSideEffects(std::string const& _filename):
 	EVMVersionRestrictedTestCase(_filename)
 {
+	m_continuingPaths = m_reader.boolSetting("continuingPaths", false);
 	m_source = m_reader.source();
 	m_expectation = m_reader.simpleExpectations();
 }
@@ -92,10 +97,16 @@ TestCase::TestResult FunctionSideEffects::run(std::ostream& _stream, std::string
 		return TestResult::FatalError;
 	}
 
-	std::map<FunctionHandle, SideEffects> functionSideEffects = SideEffectsPropagator::sideEffects(
-		yulStack.dialect(),
-		CallGraphGenerator::callGraph(yulStack.parserResult()->code()->root())
-	);
+	std::map<FunctionHandle, SideEffects> functionSideEffects =
+		m_continuingPaths ?
+		SideEffectsPropagator::sideEffectsOnContinuingPaths(
+			yulStack.dialect(),
+			yulStack.parserResult()->code()->root()
+		) :
+		SideEffectsPropagator::sideEffects(
+			yulStack.dialect(),
+			CallGraphGenerator::callGraph(yulStack.parserResult()->code()->root())
+		);
 
 	std::map<std::string, std::string> functionSideEffectsStr;
 	for (auto const& fun: functionSideEffects)

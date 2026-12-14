@@ -25,8 +25,8 @@
 #include <libyul/backends/evm/EVMDialect.h>
 #include <libyul/backends/evm/EVMMetrics.h>
 #include <libyul/optimiser/Semantics.h>
-#include <libyul/optimiser/CallGraphGenerator.h>
 #include <libyul/optimiser/OptimizerUtilities.h>
+#include <libyul/ControlFlowSideEffectsCollector.h>
 #include <libyul/SideEffects.h>
 #include <libyul/AST.h>
 #include <libyul/Utilities.h>
@@ -44,9 +44,14 @@ using namespace solidity::yul;
 void LoadResolver::run(OptimiserStepContext& _context, Block& _ast)
 {
 	bool containsMSize = MSizeFinder::containsMSize(_context.dialect, _ast);
+	std::map<YulName, ControlFlowSideEffects> controlFlowSideEffects =
+		ControlFlowSideEffectsCollector{_context.dialect, _ast}.functionSideEffectsNamed();
+	std::map<FunctionHandle, SideEffects> functionSideEffects =
+		SideEffectsPropagator::sideEffectsOnContinuingPaths(_context.dialect, _ast, &controlFlowSideEffects);
 	LoadResolver{
 		_context.dialect,
-		SideEffectsPropagator::sideEffects(_context.dialect, CallGraphGenerator::callGraph(_ast)),
+		std::move(functionSideEffects),
+		std::move(controlFlowSideEffects),
 		containsMSize,
 		_context.expectedExecutionsPerDeployment
 	}(_ast);

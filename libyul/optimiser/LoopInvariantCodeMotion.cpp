@@ -18,10 +18,10 @@
 
 #include <libyul/optimiser/LoopInvariantCodeMotion.h>
 
-#include <libyul/optimiser/CallGraphGenerator.h>
 #include <libyul/optimiser/NameCollector.h>
 #include <libyul/optimiser/Semantics.h>
 #include <libyul/optimiser/SSAValueTracker.h>
+#include <libyul/ControlFlowSideEffectsCollector.h>
 #include <libyul/AST.h>
 #include <libsolutil/CommonData.h>
 
@@ -32,11 +32,13 @@ using namespace solidity::yul;
 
 void LoopInvariantCodeMotion::run(OptimiserStepContext& _context, Block& _ast)
 {
+	std::map<YulName, ControlFlowSideEffects> controlFlowSideEffects =
+		ControlFlowSideEffectsCollector{_context.dialect, _ast}.functionSideEffectsNamed();
 	std::map<FunctionHandle, SideEffects> functionSideEffects =
-		SideEffectsPropagator::sideEffects(_context.dialect, CallGraphGenerator::callGraph(_ast));
+		SideEffectsPropagator::sideEffectsOnContinuingPaths(_context.dialect, _ast, &controlFlowSideEffects);
 	bool containsMSize = MSizeFinder::containsMSize(_context.dialect, _ast);
 	util::unordered_flat_set<YulName> ssaVars = SSAValueTracker::ssaVariables(_ast);
-	LoopInvariantCodeMotion{_context.dialect, ssaVars, functionSideEffects, containsMSize}(_ast);
+	LoopInvariantCodeMotion{_context.dialect, ssaVars, functionSideEffects, controlFlowSideEffects, containsMSize}(_ast);
 }
 
 void LoopInvariantCodeMotion::operator()(Block& _block)
@@ -85,7 +87,7 @@ std::optional<std::vector<Statement>> LoopInvariantCodeMotion::rewriteLoop(ForLo
 	assertThrow(_for.pre.statements.empty(), OptimizerException, "");
 
 	auto forLoopSideEffects =
-		SideEffectsCollector{m_dialect, _for, &m_functionSideEffects}.sideEffects();
+		SideEffectsCollector{m_dialect, _for, &m_functionSideEffects, &m_controlFlowSideEffects}.sideEffects();
 
 	std::vector<Statement> replacement;
 	for (Block* block: {&_for.post, &_for.body})

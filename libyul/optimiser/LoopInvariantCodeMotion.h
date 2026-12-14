@@ -20,6 +20,7 @@
 #include <libyul/optimiser/ASTWalker.h>
 #include <libyul/optimiser/Semantics.h>
 #include <libyul/optimiser/OptimiserStep.h>
+#include <libyul/ControlFlowSideEffects.h>
 
 #include <libsolutil/UnorderedContainers.h>
 
@@ -52,12 +53,14 @@ private:
 		Dialect const& _dialect,
 		util::unordered_flat_set<YulName> const& _ssaVariables,
 		std::map<FunctionHandle, SideEffects> const& _functionSideEffects,
+		std::map<YulName, ControlFlowSideEffects> const& _controlFlowSideEffects,
 		bool _containsMSize
 	):
 		m_containsMSize(_containsMSize),
 		m_dialect(_dialect),
 		m_ssaVariables(_ssaVariables),
-		m_functionSideEffects(_functionSideEffects)
+		m_functionSideEffects(_functionSideEffects),
+		m_controlFlowSideEffects(_controlFlowSideEffects)
 	{ }
 
 	/// @returns true if the given variable declaration can be moved to in front of the loop.
@@ -72,6 +75,7 @@ private:
 	Dialect const& m_dialect;
 	util::unordered_flat_set<YulName> const& m_ssaVariables;
 	std::map<FunctionHandle, SideEffects> const& m_functionSideEffects;
+	std::map<YulName, ControlFlowSideEffects> const& m_controlFlowSideEffects;
 };
 
 }

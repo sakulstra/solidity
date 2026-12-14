@@ -32,6 +32,7 @@
 namespace solidity::yul
 {
 class Dialect;
+struct ControlFlowSideEffects;
 
 /**
  * Specific AST walker that determines side-effect free-ness and movability of code.
@@ -42,8 +43,13 @@ class SideEffectsCollector: public ASTWalker
 public:
 	explicit SideEffectsCollector(
 		Dialect const& _dialect,
-		std::map<FunctionHandle, SideEffects> const* _functionSideEffects = nullptr
-	): m_dialect(_dialect), m_functionSideEffects(_functionSideEffects) {}
+		std::map<FunctionHandle, SideEffects> const* _functionSideEffects = nullptr,
+		std::map<YulName, ControlFlowSideEffects> const* _controlFlowSideEffects = nullptr
+	):
+		m_dialect(_dialect),
+		m_functionSideEffects(_functionSideEffects),
+		m_controlFlowSideEffects(_controlFlowSideEffects)
+	{}
 	SideEffectsCollector(
 		Dialect const& _dialect,
 		Expression const& _expression,
@@ -53,16 +59,20 @@ public:
 	SideEffectsCollector(
 		Dialect const& _dialect,
 		Block const& _ast,
-		std::map<FunctionHandle, SideEffects> const* _functionSideEffects = nullptr
+		std::map<FunctionHandle, SideEffects> const* _functionSideEffects = nullptr,
+		std::map<YulName, ControlFlowSideEffects> const* _controlFlowSideEffects = nullptr
 	);
 	SideEffectsCollector(
 		Dialect const& _dialect,
 		ForLoop const& _ast,
-		std::map<FunctionHandle, SideEffects> const* _functionSideEffects = nullptr
+		std::map<FunctionHandle, SideEffects> const* _functionSideEffects = nullptr,
+		std::map<YulName, ControlFlowSideEffects> const* _controlFlowSideEffects = nullptr
 	);
 
 	using ASTWalker::operator();
 	void operator()(FunctionCall const& _functionCall) override;
+	void operator()(If const& _if) override;
+	void operator()(FunctionDefinition const& _functionDefinition) override;
 
 	bool movable() const { return m_sideEffects.movable; }
 
@@ -118,6 +128,8 @@ public:
 private:
 	Dialect const& m_dialect;
 	std::map<FunctionHandle, SideEffects> const* m_functionSideEffects = nullptr;
+	std::map<YulName, ControlFlowSideEffects> const* m_controlFlowSideEffects = nullptr;
+	bool m_inTerminatingBranch = false;
 	SideEffects m_sideEffects;
 };
 
@@ -133,6 +145,17 @@ public:
 	static std::map<FunctionHandle, SideEffects> sideEffects(
 		Dialect const& _dialect,
 		CallGraph const& _directCallGraph
+	);
+	/// Computes side-effects of user-defined functions as observable on continuing
+	/// control-flow paths after the call returns normally. Memory, storage, and
+	/// transient-storage writes that only execute on paths that unconditionally
+	/// terminate the EVM call frame (and never return to the caller) are downgraded
+	/// from `Write` to `Read`: they cannot invalidate state after the call returns,
+	/// while `Read` still prevents removing prior stores that may be read or persist.
+	static std::map<FunctionHandle, SideEffects> sideEffectsOnContinuingPaths(
+		Dialect const& _dialect,
+		Block const& _ast,
+		std::map<YulName, ControlFlowSideEffects> const* _controlFlowSideEffects = nullptr
 	);
 };
 
@@ -212,8 +235,6 @@ private:
 	std::set<YulName> m_variableReferences;
 };
 
-struct ControlFlowSideEffects;
-
 /**
  * Helper class to find "irregular" control flow.
  * This includes termination, break, continue and leave.
@@ -253,6 +274,14 @@ public:
 	/// call to a terminating function, i.e. a function that does not have
 	/// a regular "flow out" control-flow (it might also be recursive).
 	bool containsNonContinuingFunctionCall(Expression const& _expr);
+
+	/// @returns true if @_block unconditionally terminates without ever
+	/// exiting normally or via break, continue, or leave.
+	static bool blockUnconditionallyTerminates(
+		Dialect const& _dialect,
+		Block const& _block,
+		std::map<YulName, ControlFlowSideEffects> const* _functionSideEffects = nullptr
+	);
 
 private:
 	Dialect const& m_dialect;

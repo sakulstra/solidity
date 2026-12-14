@@ -50,10 +50,16 @@ private:
 	LoadResolver(
 		Dialect const& _dialect,
 		std::map<FunctionHandle, SideEffects> _functionSideEffects,
+		std::map<YulName, ControlFlowSideEffects> _controlFlowSideEffects,
 		bool _containsMSize,
 		std::optional<size_t> _expectedExecutionsPerDeployment
 	):
-		DataFlowAnalyzer(_dialect, MemoryAndStorage::Analyze, std::move(_functionSideEffects)),
+		DataFlowAnalyzer(
+			_dialect,
+			MemoryAndStorage::Analyze,
+			std::move(_functionSideEffects),
+			std::move(_controlFlowSideEffects)
+		),
 		m_containsMSize(_containsMSize),
 		m_expectedExecutionsPerDeployment(std::move(_expectedExecutionsPerDeployment))
 	{}
